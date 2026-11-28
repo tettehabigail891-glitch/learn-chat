@@ -130,7 +130,7 @@
         </div>
       </form>
 
-      <!-- SIGN UP FORM -->
+      <!-- SIGN UP FORM (New accounts always start as Member; Admin promotes later) -->
       <form id="signup-form" onsubmit="handleSignup(event)" class="p-6 space-y-4 hidden">
         <div>
           <label class="block text-xs font-bold uppercase tracking-wider text-discord-muted mb-1.5">Choose Username</label>
@@ -144,13 +144,9 @@
             class="w-full bg-discord-bg border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-discord-accent transition" />
         </div>
 
-        <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-discord-muted mb-1.5">Account Role</label>
-          <select id="signup-role" class="w-full bg-discord-bg border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-discord-accent transition">
-            <option value="Member">Member (Chat & Learning Hub)</option>
-            <option value="Admin">Admin (Full Access + Session Monitor)</option>
-          </select>
-        </div>
+        <p class="text-xs text-discord-muted bg-discord-bg/70 border border-white/5 rounded-xl px-3.5 py-2.5">
+          New accounts join as <strong class="text-gray-200">Member</strong>. An Admin can promote accounts later from the Admin Monitor.
+        </p>
 
         <button type="submit" class="w-full py-3 bg-discord-green hover:bg-emerald-600 text-white font-semibold rounded-xl shadow-lg shadow-emerald-900/20 transition flex items-center justify-center gap-2">
           <i data-lucide="user-plus" class="w-4 h-4"></i>
@@ -272,10 +268,16 @@
             <h3 class="font-bold text-white">friend-chat-lounge</h3>
             <span class="hidden sm:inline-block text-xs text-discord-muted border-l border-white/10 pl-2.5">Hang out, share C++/CMD tips, and study together</span>
           </div>
-          <button onclick="insertCodeTemplate()" class="text-xs px-3 py-1.5 rounded-lg bg-discord-sidebar hover:bg-discord-hover text-gray-200 border border-white/5 flex items-center gap-1.5 transition">
-            <i data-lucide="code-2" class="w-3.5 h-3.5 text-indigo-400"></i>
-            <span>Insert Code Snippet</span>
-          </button>
+          <div class="flex items-center gap-2">
+            <span class="hidden md:inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-300 border border-emerald-500/20" title="Violent words are swapped for 'peace'">
+              <i data-lucide="shield" class="w-3 h-3"></i>
+              <span>Peace Word Swap On</span>
+            </span>
+            <button onclick="insertCodeTemplate()" class="text-xs px-3 py-1.5 rounded-lg bg-discord-sidebar hover:bg-discord-hover text-gray-200 border border-white/5 flex items-center gap-1.5 transition">
+              <i data-lucide="code-2" class="w-3.5 h-3.5 text-indigo-400"></i>
+              <span>Insert Code Snippet</span>
+            </button>
+          </div>
         </header>
 
         <!-- Chat Messages Feed -->
@@ -366,7 +368,7 @@
             <i data-lucide="lock" class="w-5 h-5 text-amber-400 shrink-0"></i>
             <div>
               <p class="font-semibold">Read-Only Member Preview</p>
-              <p class="text-xs text-amber-200/80">You are logged in as a regular Member. Log in as <strong>admin</strong> (password: <code>1234</code>) to force-logout users, reset passwords, or manage accounts.</p>
+              <p class="text-xs text-amber-200/80">You are logged in as a regular Member. Log in as <strong>admin</strong> (password: <code>1234</code>) to promote members to Admin, force-logout users, reset passwords, or manage accounts.</p>
             </div>
           </div>
 
@@ -466,7 +468,6 @@
        APPLICATION LOGIC & STATE MANAGEMENT (LOCALSTORAGE)
        ===================================================================== -->
   <script>
-    // Storage Keys
     const STORAGE_KEYS = {
       USERS: 'learnchat_users_v1',
       SESSION: 'learnchat_active_user_v1',
@@ -474,7 +475,59 @@
       NOTES: 'learnchat_notes_v1'
     };
 
-    // Helper: Format current timestamp cleanly
+    const VIOLENT_WORDS = [
+      'kill', 'kills', 'killed', 'killing', 'killer',
+      'murder', 'murders', 'murdered', 'murdering', 'murderer',
+      'stab', 'stabs', 'stabbed', 'stabbing',
+      'shoot', 'shoots', 'shot', 'shooting', 'shooter',
+      'gun', 'guns', 'gunshot', 'rifle', 'pistol', 'ammo', 'bullet', 'bullets',
+      'knife', 'knives', 'blade', 'sword',
+      'bomb', 'bombs', 'bombed', 'bombing', 'explode', 'explosion', 'grenade',
+      'attack', 'attacks', 'attacked', 'attacking',
+      'assault', 'assaulted', 'assaulting',
+      'beat', 'beating', 'punch', 'punched', 'punching', 'slap', 'slapped', 'kick', 'kicked',
+      'fight', 'fights', 'fighting', 'brawl',
+      'hurt', 'hurting', 'harm', 'harming', 'injure', 'injured', 'injury',
+      'blood', 'bloody', 'bleed', 'bleeding', 'gore', 'gory',
+      'die', 'dies', 'died', 'dying', 'dead', 'death',
+      'suicide', 'selfharm',
+      'strangle', 'strangled', 'choke', 'choked', 'choking',
+      'torture', 'tortured', 'torturing',
+      'kidnap', 'kidnapped', 'kidnapping', 'hostage',
+      'terror', 'terrorist', 'terrorism',
+      'weapon', 'weapons', 'poison', 'poisoned',
+      'slaughter', 'massacre', 'execute', 'execution', 'behead', 'hang',
+      'destroy', 'destroyed', 'destroying', 'smash', 'smashed',
+      'threat', 'threaten', 'threatening', 'abuse', 'abused', 'violent', 'violence'
+    ];
+
+    const REPLACEMENT_WORD = 'peace';
+
+    function normalizeLeetspeak(word) {
+      return word
+        .toLowerCase()
+        .replace(/0/g, 'o')
+        .replace(/[1!|]/g, 'i')
+        .replace(/3/g, 'e')
+        .replace(/[4@]/g, 'a')
+        .replace(/[5$]/g, 's')
+        .replace(/7/g, 't')
+        .replace(/8/g, 'b');
+    }
+
+    function filterViolentWords(text) {
+      let filteredCount = 0;
+      const result = text.replace(/[A-Za-z0-9@!$]+/g, (token) => {
+        const normalized = normalizeLeetspeak(token);
+        if (VIOLENT_WORDS.includes(normalized)) {
+          filteredCount++;
+          return REPLACEMENT_WORD;
+        }
+        return token;
+      });
+      return { text: result, filteredCount };
+    }
+
     function getFormattedTime() {
       const now = new Date();
       return now.toLocaleString([], {
@@ -486,7 +539,6 @@
       });
     }
 
-    // Default Seed Data
     const DEFAULT_USERS = [
       {
         username: 'admin',
@@ -529,7 +581,7 @@
         id: 2,
         sender: 'maya',
         role: 'Member',
-        text: 'Here is a quick C++ smart pointer reminder so we stop leaking memory:\n```std::unique_ptr<Player> p1 = std::make_unique<Player>("Hero");```',
+        text: 'Here is a quick C++ smart pointer reminder so we keep our code clean:\n```std::unique_ptr<Player> p1 = std::make_unique<Player>("Hero");```',
         timestamp: '02:34 PM'
       }
     ];
@@ -561,7 +613,6 @@
       }
     ];
 
-    // State Accessors
     function getUsers() {
       const data = localStorage.getItem(STORAGE_KEYS.USERS);
       if (!data) {
@@ -613,7 +664,6 @@
       localStorage.setItem(STORAGE_KEYS.NOTES, JSON.stringify(notes));
     }
 
-    // Custom Toast Notification System
     function showToast(message, type = 'info') {
       const container = document.getElementById('toast-container');
       const toast = document.createElement('div');
@@ -631,9 +681,6 @@
       }, 3000);
     }
 
-    // =====================================================================
-    // AUTHENTICATION HANDLERS
-    // =====================================================================
     function switchAuthTab(tab) {
       const loginForm = document.getElementById('login-form');
       const signupForm = document.getElementById('signup-form');
@@ -672,7 +719,6 @@
         return;
       }
 
-      // Record Login Status & Timestamp
       users[userIndex].status = 'Online';
       users[userIndex].lastLogin = getFormattedTime();
       saveUsers(users);
@@ -684,9 +730,11 @@
 
     function handleSignup(e) {
       e.preventDefault();
-      const username = document.getElementById('signup-username').value.trim().toLowerCase();
+      const rawUsername = document.getElementById('signup-username').value.trim().toLowerCase();
+      const checkedUser = filterViolentWords(rawUsername);
+      const username = checkedUser.text;
       const password = document.getElementById('signup-password').value;
-      const role = document.getElementById('signup-role').value;
+      const role = 'Member';
 
       const users = getUsers();
       if (users.some(u => u.username.toLowerCase() === username)) {
@@ -709,7 +757,11 @@
       saveUsers(users);
       setCurrentUser(newUser.username);
 
-      showToast(`Account created! Logged in as ${newUser.username} (${role})`, 'success');
+      if (checkedUser.filteredCount > 0) {
+        showToast(`Username updated to "${username}" with "${REPLACEMENT_WORD}"!`, 'info');
+      } else {
+        showToast(`Account created! Logged in as ${newUser.username} (Member)`, 'success');
+      }
       renderApp();
     }
 
@@ -729,9 +781,6 @@
       renderApp();
     }
 
-    // =====================================================================
-    // PORTAL NAVIGATION & RENDERING
-    // =====================================================================
     let currentTab = 'chat';
     let currentNoteFilter = 'All';
     let resetTargetUsername = null;
@@ -754,7 +803,6 @@
         }
       });
 
-      // Close mobile drawer if open
       const sidebar = document.getElementById('sidebar');
       if (!sidebar.classList.contains('hidden') && window.innerWidth < 768) {
         sidebar.classList.add('hidden');
@@ -771,7 +819,6 @@
       const users = getUsers();
       const activeUser = users.find(u => u.username === activeUsername);
 
-      // Verify user still exists and wasn't force-logged out
       if (!activeUser || activeUser.status === 'Offline') {
         setCurrentUser(null);
         document.getElementById('auth-screen').classList.remove('hidden');
@@ -783,14 +830,12 @@
       document.getElementById('auth-screen').classList.add('hidden');
       document.getElementById('portal-screen').classList.remove('hidden');
 
-      // Update Sidebar Profile
       document.getElementById('current-user-name').textContent = activeUser.username;
       document.getElementById('current-user-role').textContent = activeUser.role;
       const avatarEl = document.getElementById('current-user-avatar');
       avatarEl.textContent = activeUser.username.charAt(0).toUpperCase();
       avatarEl.className = `w-9 h-9 rounded-full ${activeUser.color || 'bg-discord-accent'} flex items-center justify-center font-bold text-sm text-white uppercase`;
 
-      // Show lock badge on Admin tab if user is a Member
       const lockBadge = document.getElementById('admin-lock-badge');
       if (activeUser.role !== 'Admin') {
         lockBadge.classList.remove('hidden');
@@ -829,17 +874,12 @@
       }).join('');
     }
 
-    // =====================================================================
-    // FRIEND CHAT LOGIC
-    // =====================================================================
     function formatMessageContent(rawText) {
-      // Escape HTML first
       const escaped = rawText
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;');
 
-      // Format triple-backtick code blocks cleanly
       return escaped.replace(/```([\s\S]*?)```/g, (_, code) => {
         return `<pre class="mt-2 p-3 rounded-xl bg-discord-bg border border-white/10 font-mono text-xs text-emerald-300 overflow-x-auto"><code>${code.trim()}</code></pre>`;
       });
@@ -883,8 +923,11 @@
     function handleSendMessage(e) {
       e.preventDefault();
       const input = document.getElementById('chat-input');
-      const text = input.value.trim();
-      if (!text) return;
+      const rawText = input.value.trim();
+      if (!rawText) return;
+
+      const filtered = filterViolentWords(rawText);
+      const text = filtered.text;
 
       const activeUsername = getCurrentUser();
       const users = getUsers();
@@ -901,6 +944,9 @@
 
       saveMessages(messages);
       input.value = '';
+      if (filtered.filteredCount > 0) {
+        showToast(`Swapped ${filtered.filteredCount} word(s) for "${REPLACEMENT_WORD}" to keep chat friendly.`, 'info');
+      }
       renderChatMessages();
     }
 
@@ -910,9 +956,6 @@
       input.focus();
     }
 
-    // =====================================================================
-    // LEARNING HUB LOGIC
-    // =====================================================================
     function filterNotes(tag) {
       currentNoteFilter = tag;
       document.querySelectorAll('.note-filter-btn').forEach(btn => {
@@ -958,9 +1001,11 @@
 
     function handleAddNote(e) {
       e.preventDefault();
-      const title = document.getElementById('note-title').value.trim();
+      const titleFilter = filterViolentWords(document.getElementById('note-title').value.trim());
+      const contentFilter = filterViolentWords(document.getElementById('note-content').value.trim());
+      const title = titleFilter.text;
       const tag = document.getElementById('note-tag').value;
-      const content = document.getElementById('note-content').value.trim();
+      const content = contentFilter.text;
       const author = getCurrentUser();
 
       const notes = getNotes();
@@ -976,19 +1021,20 @@
       saveNotes(notes);
       document.getElementById('note-title').value = '';
       document.getElementById('note-content').value = '';
-      showToast('Study note posted to Learning Hub!', 'success');
+      const totalSwapped = titleFilter.filteredCount + contentFilter.filteredCount;
+      if (totalSwapped > 0) {
+        showToast(`Note posted! Swapped ${totalSwapped} word(s) for "${REPLACEMENT_WORD}".`, 'info');
+      } else {
+        showToast('Study note posted to Learning Hub!', 'success');
+      }
       renderNotes();
     }
 
-    // =====================================================================
-    // ADMIN MONITOR LOGIC
-    // =====================================================================
     function renderAdminTable() {
       const users = getUsers();
       const activeUser = users.find(u => u.username === getCurrentUser());
       const isAdmin = activeUser && activeUser.role === 'Admin';
 
-      // Toggle Member Read-Only Warning vs Admin Controls
       document.getElementById('member-preview-banner').classList.toggle('hidden', isAdmin);
       document.getElementById('admin-create-box').classList.toggle('hidden', !isAdmin);
       const indicator = document.getElementById('admin-mode-indicator');
@@ -1000,7 +1046,6 @@
         indicator.className = 'text-xs px-2.5 py-1 rounded-full font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30';
       }
 
-      // Stats
       const onlineCount = users.filter(u => u.status === 'Online').length;
       const adminCount = users.filter(u => u.role === 'Admin').length;
       document.getElementById('stat-total').textContent = users.length;
@@ -1008,7 +1053,6 @@
       document.getElementById('stat-offline').textContent = users.length - onlineCount;
       document.getElementById('stat-admins').textContent = adminCount;
 
-      // Table Rows
       const tbody = document.getElementById('admin-accounts-table');
       tbody.innerHTML = users.map(u => {
         const isOnline = u.status === 'Online';
@@ -1039,6 +1083,11 @@
             <td class="py-3.5 px-4 text-right">
               ${isAdmin ? `
                 <div class="inline-flex items-center gap-1.5">
+                  ${!isSelf ? `
+                    <button onclick="adminToggleRole('${u.username}')" title="Toggle Admin/Member Role" class="px-2.5 py-1 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 text-xs font-semibold transition">
+                      ${u.role === 'Admin' ? 'Demote' : 'Make Admin'}
+                    </button>
+                  ` : ''}
                   ${isOnline && !isSelf ? `
                     <button onclick="adminForceLogout('${u.username}')" title="Force Logout User" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 text-xs font-semibold transition">
                       Force Logout
@@ -1060,6 +1109,17 @@
       }).join('');
 
       lucide.createIcons();
+    }
+
+    function adminToggleRole(username) {
+      const users = getUsers();
+      const idx = users.findIndex(u => u.username === username);
+      if (idx !== -1) {
+        users[idx].role = users[idx].role === 'Admin' ? 'Member' : 'Admin';
+        saveUsers(users);
+        showToast(`Updated ${username} to ${users[idx].role}.`, 'success');
+        renderApp();
+      }
     }
 
     function handleAdminCreateAccount(e) {
@@ -1137,7 +1197,6 @@
       renderAdminTable();
     }
 
-    // Initialize Application on Load
     window.addEventListener('DOMContentLoaded', () => {
       renderApp();
     });
