@@ -4,12 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#5865f2" />
-  <title>Learn Chat — Friends Code, Crash Dump & AI Portal</title>
+  <title>Learn Chat — Friends Chat & AI Study Portal</title>
   <link rel="manifest" href="./manifest.json" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/lucide@latest"></script>
-  <!-- Firebase App, Auth (Google Sign-In), and Realtime Database -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -51,17 +50,15 @@
 
   <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- =====================================================================
-       VIEW 1: GMAIL / GOOGLE SIGN-IN SCREEN
-       ===================================================================== -->
+  <!-- VIEW 1: GMAIL / GOOGLE SIGN-IN SCREEN -->
   <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-[#16171a] via-[#1e1f22] to-[#262837]">
     <div class="w-full max-w-md bg-discord-sidebar border border-white/5 rounded-2xl shadow-2xl overflow-hidden">
       <div class="p-6 pb-5 text-center border-b border-white/5 bg-discord-bg/40">
         <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-discord-accent flex items-center justify-center shadow-lg shadow-discord-accent/30">
-          <i data-lucide="terminal" class="w-8 h-8 text-white"></i>
+          <i data-lucide="message-square" class="w-8 h-8 text-white"></i>
         </div>
         <h1 class="text-2xl font-extrabold tracking-tight text-white">Learn Chat</h1>
-        <p class="text-sm text-discord-muted mt-1">Code Sharing, Crash Dump Vault & AI Study Room</p>
+        <p class="text-sm text-discord-muted mt-1">Friend Chat, Study Room & AI Assistant</p>
         <div class="mt-2.5 flex flex-wrap items-center justify-center gap-1.5">
           <span class="inline-flex items-center gap-1.5 text-[11px] px-2.5 py-0.5 rounded-full bg-white/5 text-discord-muted">
             <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
@@ -78,7 +75,7 @@
             <i data-lucide="shield-check" class="w-4 h-4 text-discord-green"></i>
             Gmail Account Required
           </p>
-          <p>Sign in with your Google / Gmail account to access Friend Chat, upload code files or crash dumps, and sync across devices.</p>
+          <p>Sign in with your Google / Gmail account to join Friend Chat, share study files, and sync across your devices.</p>
         </div>
 
         <button type="button" onclick="handleGoogleSignIn()" class="w-full py-3 px-4 bg-white hover:bg-gray-100 text-gray-900 font-bold rounded-xl shadow-lg transition flex items-center justify-center gap-3">
@@ -93,7 +90,7 @@
 
         <button id="install-app-btn" type="button" onclick="triggerInstallPrompt()" class="hidden w-full py-2.5 px-4 bg-discord-accent/20 hover:bg-discord-accent/30 text-indigo-300 border border-discord-accent/40 font-semibold text-xs rounded-xl transition flex items-center justify-center gap-2">
           <i data-lucide="download" class="w-4 h-4"></i>
-          <span>Install Learn Chat to Device Storage</span>
+          <span>Install Learn Chat App</span>
         </button>
 
         <div id="local-gmail-fallback" class="pt-3 border-t border-white/5 space-y-2.5">
@@ -111,16 +108,14 @@
     </div>
   </div>
 
-  <!-- =====================================================================
-       VIEW 2: MAIN PORTAL LAYOUT
-       ===================================================================== -->
+  <!-- VIEW 2: MAIN PORTAL LAYOUT -->
   <div id="portal-screen" class="hidden flex-1 flex flex-col md:flex-row h-screen overflow-hidden">
 
     <!-- Mobile Top Header -->
     <div class="md:hidden flex items-center justify-between bg-discord-bg px-4 py-3 border-b border-white/5">
       <div class="flex items-center gap-2.5">
         <div class="w-8 h-8 rounded-xl bg-discord-accent flex items-center justify-center">
-          <i data-lucide="terminal" class="w-4 h-4 text-white"></i>
+          <i data-lucide="message-square" class="w-4 h-4 text-white"></i>
         </div>
         <span class="font-bold text-white tracking-tight">Learn Chat</span>
       </div>
@@ -134,7 +129,7 @@
       <div class="h-14 px-4 flex items-center justify-between border-b border-black/20 shadow-sm">
         <div class="flex items-center gap-2.5">
           <div class="w-8 h-8 rounded-xl bg-discord-accent flex items-center justify-center shadow">
-            <i data-lucide="terminal" class="w-4 h-4 text-white"></i>
+            <i data-lucide="message-square" class="w-4 h-4 text-white"></i>
           </div>
           <div>
             <h2 class="font-bold text-sm text-white leading-none">Learn Chat</h2>
@@ -151,7 +146,7 @@
 
       <div class="flex-1 overflow-y-auto p-3 space-y-5">
         <div>
-          <p class="px-2 text-[11px] font-bold uppercase tracking-wider text-discord-muted mb-2">Channels & Storage</p>
+          <p class="px-2 text-[11px] font-bold uppercase tracking-wider text-discord-muted mb-2">Channels & Files</p>
           <nav class="space-y-1">
             <button id="nav-chat" type="button" onclick="switchPortalTab('chat')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium bg-discord-hover text-white transition">
               <i data-lucide="hash" class="w-4 h-4 text-discord-muted"></i>
@@ -159,8 +154,8 @@
             </button>
             <button id="nav-vault" type="button" onclick="switchPortalTab('vault')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-discord-muted hover:bg-discord-hover/60 hover:text-gray-200 transition">
               <span class="flex items-center gap-3">
-                <i data-lucide="hard-drive" class="w-4 h-4 text-amber-400"></i>
-                <span>Code & Crash Vault</span>
+                <i data-lucide="folder" class="w-4 h-4 text-amber-400"></i>
+                <span>Shared Files Vault</span>
               </span>
               <span id="vault-count-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-semibold">0</span>
             </button>
@@ -194,9 +189,9 @@
         <div class="bg-discord-bg/70 border border-white/5 rounded-xl p-3 space-y-2">
           <p class="text-[11px] font-bold text-gray-200 flex items-center gap-1.5">
             <i data-lucide="laptop" class="w-3.5 h-3.5 text-indigo-400"></i>
-            Save to Laptop Storage
+            App & Backup
           </p>
-          <p class="text-[11px] text-discord-muted leading-snug">Install as a desktop app or download a full backup of your vault & chats.</p>
+          <p class="text-[11px] text-discord-muted leading-snug">Install as an app or save a backup of your chats & notes.</p>
           <div class="flex gap-1.5">
             <button id="sidebar-install-btn" type="button" onclick="triggerInstallPrompt()" class="hidden flex-1 py-1.5 px-2 rounded-lg bg-discord-accent hover:bg-discord-accentHover text-white text-[11px] font-semibold transition">
               Install App
@@ -208,7 +203,7 @@
         </div>
 
         <div>
-          <p class="px-2 text-[11px] font-bold uppercase tracking-wider text-discord-muted mb-2">Gmail Members</p>
+          <p class="px-2 text-[11px] font-bold uppercase tracking-wider text-discord-muted mb-2">Members</p>
           <div id="sidebar-friends-list" class="space-y-1.5 px-1"></div>
         </div>
       </div>
@@ -231,9 +226,7 @@
       </div>
     </aside>
 
-    <!-- ===================================================================
-         MAIN CONTENT AREA
-         =================================================================== -->
+    <!-- MAIN CONTENT AREA -->
     <main class="flex-1 bg-discord-main flex flex-col min-w-0 h-full overflow-hidden">
 
       <!-- TAB 1: FRIEND CHAT -->
@@ -242,7 +235,7 @@
           <div class="flex items-center gap-2.5">
             <i data-lucide="hash" class="w-5 h-5 text-discord-muted"></i>
             <h3 class="font-bold text-white">friend-chat-lounge</h3>
-            <span class="hidden sm:inline-block text-xs text-discord-muted border-l border-white/10 pl-2.5">Type <code class="text-cyan-300">@ai</code> for help or upload code/crash dumps in the Vault</span>
+            <span class="hidden sm:inline-block text-xs text-discord-muted border-l border-white/10 pl-2.5">Type <code class="text-cyan-300">@ai</code> anytime to ask the AI assistant</span>
           </div>
           <div class="flex items-center gap-2">
             <button type="button" onclick="insertAiPrompt()" class="text-xs px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 flex items-center gap-1.5 transition">
@@ -260,7 +253,7 @@
 
         <div class="p-4 pt-2 shrink-0">
           <div class="bg-discord-input rounded-2xl p-2 flex items-end gap-2 border border-white/5 focus-within:border-discord-accent/50 transition">
-            <textarea id="chat-input" rows="1" maxlength="2000" placeholder="Message #friend-chat-lounge (type @ai to ask LearnBot, or wrap code in ``` ... ```)"
+            <textarea id="chat-input" rows="1" maxlength="2000" placeholder="Message #friend-chat-lounge (type @ai to ask LearnBot)"
               onkeydown="handleChatKeydown(event)"
               class="flex-1 bg-transparent text-sm text-white placeholder-discord-muted px-3 py-2 focus:outline-none resize-none max-h-32"></textarea>
             <button type="button" onclick="handleSendMessage()" class="p-2.5 rounded-xl bg-discord-accent hover:bg-discord-accentHover text-white transition shrink-0">
@@ -270,12 +263,12 @@
         </div>
       </section>
 
-      <!-- TAB 2: CODE & CRASH DUMP VAULT (STORAGE) -->
+      <!-- TAB 2: SHARED FILES VAULT -->
       <section id="view-vault" class="hidden flex-1 flex flex-col h-full overflow-hidden">
         <header class="h-14 px-5 border-b border-black/20 flex items-center justify-between shrink-0">
           <div class="flex items-center gap-2.5">
-            <i data-lucide="hard-drive" class="w-5 h-5 text-amber-400"></i>
-            <h3 class="font-bold text-white">Code & Crash Dump Storage Vault</h3>
+            <i data-lucide="folder" class="w-5 h-5 text-amber-400"></i>
+            <h3 class="font-bold text-white">Shared Files & Snippets Vault</h3>
           </div>
           <div class="flex items-center gap-3">
             <div class="text-right">
@@ -291,29 +284,99 @@
           <div class="bg-discord-sidebar border border-white/5 rounded-2xl p-4 sm:p-5 shadow-lg space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <h4 class="text-sm font-bold text-white flex items-center gap-2">
-                <i data-lucide="file-code-2" class="w-4 h-4 text-amber-400"></i>
-                Upload a Code File or Crash Dump (.cpp, .js, .html, .py, .log, .dmp, .txt)
+                <i data-lucide="file-text" class="w-4 h-4 text-amber-400"></i>
+                Share a Text File or Code Snippet with Friends
               </h4>
               <label class="cursor-pointer px-3.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 text-xs font-semibold inline-flex items-center gap-1.5 transition">
                 <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-                <span>Pick File from Laptop</span>
+                <span>Choose File from Device</span>
                 <input id="vault-file-input" type="file" onchange="handleVaultFileSelect(event)" class="hidden" />
               </label>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <input id="vault-filename" type="text" maxlength="120" placeholder="Filename (e.g. main.cpp or app_crash.dmp)"
+              <input id="vault-filename" type="text" maxlength="120" placeholder="Filename (e.g. notes.txt or project.html)"
                 class="sm:col-span-2 bg-discord-bg border border-white/10 rounded-xl px-3.5 py-2 text-sm font-mono text-white placeholder-gray-500 focus:outline-none focus:border-discord-accent" />
               <select id="vault-type" class="bg-discord-bg border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-discord-accent">
-                <option value="Code">Source Code (.cpp / .js / .html)</option>
-                <option value="Crash Dump">Crash Dump / Error Log (.dmp / .log)</option>
-                <option value="Data">Config / Text File (.json / .txt)</option>
+                <option value="Study File">Study File / Notes</option>
+                <option value="Code">Code Snippet</option>
+                <option value="Data">Text / Config File</option>
               </select>
             </div>
 
-            <textarea id="vault-content" rows="5" placeholder="Paste your code or crash dump stack trace here, or pick a file from your laptop above (up to 250 KB per file)..."
+            <textarea id="vault-content" rows="5" placeholder="Paste your notes or code here, or pick a file above (up to 250 KB per file)..."
               class="w-full bg-discord-bg border border-white/10 rounded-xl p-3.5 text-xs font-mono text-emerald-300 placeholder-gray-500 focus:outline-none focus:border-discord-accent"></textarea>
 
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-[11px] text-discord-muted">Tip: Binary `.dmp` files are automatically converted to a readable hex/ASCII dump so friends & `@ai` can inspect them.</span>
-              <button
+            <div class="flex justify-end">
+              <button type="button" onclick="handleSaveVaultItem()" class="px-4 py-2 bg-discord-accent hover:bg-discord-accentHover text-white text-xs font-semibold rounded-xl transition flex items-center gap-1.5">
+                <i data-lucide="save" class="w-3.5 h-3.5"></i>
+                <span>Save to Vault</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="vault-items-list" class="space-y-4"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: AI STUDY ASSISTANT -->
+      <section id="view-ai" class="hidden flex-1 flex flex-col h-full">
+        <header class="h-14 px-5 border-b border-black/20 flex items-center justify-between shrink-0 bg-discord-main/95">
+          <div class="flex items-center gap-2.5">
+            <i data-lucide="bot" class="w-5 h-5 text-cyan-400"></i>
+            <h3 class="font-bold text-white">LearnBot AI Study Assistant</h3>
+          </div>
+          <button type="button" onclick="clearPrivateAiChat()" class="text-xs px-3 py-1.5 rounded-lg bg-discord-sidebar hover:bg-discord-hover text-discord-muted hover:text-white transition">
+            Clear Thread
+          </button>
+        </header>
+
+        <div class="px-4 sm:px-6 pt-3 pb-2 border-b border-white/5 bg-discord-bg/30 flex flex-wrap gap-2">
+          <button type="button" onclick="askPrivateAi('Help me study math and science')" class="text-xs px-3 py-1.5 rounded-xl bg-discord-sidebar hover:bg-discord-hover text-gray-200 border border-white/5 transition">Study Help</button>
+          <button type="button" onclick="askPrivateAi('Give me a simple coding example')" class="text-xs px-3 py-1.5 rounded-xl bg-discord-sidebar hover:bg-discord-hover text-gray-200 border border-white/5 transition">Coding Tip</button>
+          <button type="button" onclick="askPrivateAi('Show useful Windows CMD commands')" class="text-xs px-3 py-1.5 rounded-xl bg-discord-sidebar hover:bg-discord-hover text-gray-200 border border-white/5 transition">Windows CMD</button>
+          <button type="button" onclick="askPrivateAi('Quiz me on general knowledge')" class="text-xs px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 transition">Quiz Me</button>
+        </div>
+
+        <div id="private-ai-messages" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4"></div>
+
+        <div class="p-4 pt-2 shrink-0">
+          <div class="bg-discord-input rounded-2xl p-2 flex items-end gap-2 border border-cyan-500/20 focus-within:border-cyan-400/60 transition">
+            <textarea id="private-ai-input" rows="1" maxlength="2000" placeholder="Ask LearnBot a question..."
+              onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault();handlePrivateAiSend();}"
+              class="flex-1 bg-transparent text-sm text-white placeholder-discord-muted px-3 py-2 focus:outline-none resize-none max-h-32"></textarea>
+            <button type="button" onclick="handlePrivateAiSend()" class="p-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white transition shrink-0">
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: LEARNING HUB -->
+      <section id="view-learn" class="hidden flex-1 flex flex-col h-full overflow-hidden">
+        <header class="h-14 px-5 border-b border-black/20 flex items-center justify-between shrink-0">
+          <div class="flex items-center gap-2.5">
+            <i data-lucide="book-open" class="w-5 h-5 text-indigo-400"></i>
+            <h3 class="font-bold text-white">Learning Hub & Shared Notes</h3>
+          </div>
+          <div class="flex items-center gap-1.5 overflow-x-auto">
+            <button type="button" onclick="filterNotes('All')" class="note-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-discord-accent text-white">All</button>
+            <button type="button" onclick="filterNotes('Math')" class="note-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-discord-sidebar text-discord-muted hover:text-white">Math</button>
+            <button type="button" onclick="filterNotes('Web Dev')" class="note-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-discord-sidebar text-discord-muted hover:text-white">Web Dev</button>
+            <button type="button" onclick="filterNotes('General')" class="note-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-discord-sidebar text-discord-muted hover:text-white">General</button>
+          </div>
+        </header>
+
+        <div class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
+          <div class="bg-discord-sidebar border border-white/5 rounded-2xl p-4 sm:p-5 shadow-lg">
+            <h4 class="text-sm font-bold text-white mb-3 flex items-center gap-2">
+              <i data-lucide="plus-circle" class="w-4 h-4 text-discord-green"></i>
+              Share a Study Note with Friends
+            </h4>
+            <div class="space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <input id="note-title" type="text" maxlength="120" placeholder="Topic Title"
+                  class="sm:col-span-2 bg-discord-bg border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-discord-accent" />
+                <select id="note-tag" class="bg-discord-bg border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-discord-accent">
+                  <option value="General">General</option>
+                  <option value="Math">
