@@ -41,7 +41,7 @@
 
   <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- LOGIN SCREEN -->
+  <!-- AUTH & ONBOARDING SCREEN -->
   <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-[#16171a] via-[#1e1f22] to-[#262837]">
     <div class="w-full max-w-md bg-discord-sidebar border border-white/10 rounded-2xl shadow-2xl overflow-hidden">
       <div class="p-6 pb-5 text-center border-b border-white/10 bg-discord-bg/40">
@@ -49,43 +49,98 @@
           LC
         </div>
         <h1 class="text-2xl font-extrabold tracking-tight text-white">Learn Chat</h1>
-        <p class="text-sm text-discord-muted mt-1">Friend Chat, Study Room & AI Assistant</p>
-        <div class="mt-2.5 flex justify-center">
-          <span class="inline-flex items-center gap-1.5 text-[11px] px-2.5 py-0.5 rounded-full bg-white/5 text-discord-muted">
-            <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
-            <span id="sync-label">Ready (Local + Cloud Sync)</span>
-          </span>
+        <p class="text-sm text-discord-muted mt-1">Email Code Verification, Password & Username</p>
+      </div>
+
+      <div id="auth-status-box" class="hidden mx-6 mt-4 p-3 rounded-xl text-xs font-medium border"></div>
+
+      <!-- STEP 1: ENTER GMAIL TO RECEIVE CODE -->
+      <div id="step-email" class="p-6 space-y-4">
+        <form id="send-code-form" class="space-y-3">
+          <label class="block text-xs font-semibold text-gray-300">Gmail Address</label>
+          <input id="auth-email-input" type="email" required placeholder="yourname@gmail.com"
+            class="w-full bg-discord-bg border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-discord-accent" />
+          <button id="send-code-btn" type="submit" class="w-full py-2.5 px-4 bg-discord-accent hover:bg-discord-accentHover text-white text-sm font-bold rounded-xl transition cursor-pointer">
+            Send Verification Code
+          </button>
+        </form>
+        <div class="pt-2 border-t border-white/10 flex justify-between text-xs">
+          <button id="open-forgot-btn" type="button" class="text-indigo-300 hover:underline cursor-pointer">Forgot Password?</button>
+          <span class="text-discord-muted">6-digit email code</span>
         </div>
       </div>
 
-      <div id="auth-feedback" class="hidden mx-6 mt-4 p-3 rounded-xl text-xs font-medium border"></div>
-
-      <div class="p-6 space-y-4">
-        <div class="bg-discord-bg/70 border border-white/5 rounded-xl p-3.5 text-xs text-discord-muted space-y-1">
-          <p class="text-gray-200 font-semibold">Gmail Account Required</p>
-          <p>Sign in with Google or enter your @gmail.com address below to open Learn Chat.</p>
+      <!-- STEP 2: ENTER VERIFICATION CODE -->
+      <div id="step-code" class="hidden p-6 space-y-4">
+        <p class="text-xs text-discord-muted">
+          Enter the 6-digit code sent to <strong id="code-target-email" class="text-white"></strong>:
+        </p>
+        <form id="verify-code-form" class="space-y-3">
+          <input id="otp-code-input" type="text" inputmode="numeric" maxlength="6" required placeholder="123456"
+            class="w-full bg-discord-bg border border-white/15 rounded-xl px-3.5 py-2.5 text-center tracking-widest font-mono text-base text-white focus:outline-none focus:border-discord-accent" />
+          <button type="submit" class="w-full py-2.5 px-4 bg-discord-green hover:bg-emerald-600 text-white text-sm font-bold rounded-xl transition cursor-pointer">
+            Verify Code
+          </button>
+        </form>
+        <div class="flex justify-between text-xs">
+          <button id="resend-code-btn" type="button" class="text-indigo-300 hover:underline cursor-pointer">Resend Code</button>
+          <button id="back-to-email-btn" type="button" class="text-discord-muted hover:text-white cursor-pointer">Change Email</button>
         </div>
+      </div>
 
-        <button id="google-signin-btn" type="button" class="w-full py-3 px-4 bg-white hover:bg-gray-100 text-gray-900 font-bold rounded-xl shadow-lg transition flex items-center justify-center gap-3 cursor-pointer">
-          <svg class="w-5 h-5" viewBox="0 0 24 24">
-            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
-            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
-            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
-            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
-          </svg>
-          <span>Continue with Gmail</span>
-        </button>
+      <!-- STEP 3: CREATE PASSWORD & USERNAME (NEW ACCOUNT) -->
+      <div id="step-setup" class="hidden p-6 space-y-4">
+        <p class="text-xs text-emerald-300 font-medium">Email verified! Create your username and password:</p>
+        <form id="create-account-form" class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-gray-300 mb-1">Create Username</label>
+            <input id="setup-username-input" type="text" minlength="3" maxlength="24" required placeholder="e.g. abigail_t"
+              class="w-full bg-discord-bg border border-white/15 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-discord-accent" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-300 mb-1">Create Password (min 6 chars)</label>
+            <input id="setup-password-input" type="password" minlength="6" required placeholder="Create a strong password"
+              class="w-full bg-discord-bg border border-white/15 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-discord-accent" />
+          </div>
+          <button type="submit" class="w-full py-2.5 px-4 bg-discord-accent hover:bg-discord-accentHover text-white text-sm font-bold rounded-xl transition cursor-pointer">
+            Complete Sign Up & Enter
+          </button>
+        </form>
+      </div>
 
-        <div class="pt-3 border-t border-white/10 space-y-2.5">
-          <p class="text-[11px] text-discord-muted text-center">Or enter a Gmail address directly:</p>
-          <form id="fallback-login-form" class="flex gap-2">
-            <input id="fallback-gmail-input" type="email" required placeholder="yourname@gmail.com"
-              class="flex-1 bg-discord-bg border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-discord-accent" />
-            <button id="fallback-enter-btn" type="submit" class="px-4 py-2.5 bg-discord-accent hover:bg-discord-accentHover text-white text-xs font-bold rounded-xl transition cursor-pointer">
-              Enter
-            </button>
-          </form>
+      <!-- STEP 4: SIGN IN WITH PASSWORD (EXISTING ACCOUNT) -->
+      <div id="step-password" class="hidden p-6 space-y-4">
+        <p class="text-xs text-discord-muted">
+          Welcome back! Sign in to <strong id="login-target-email" class="text-white"></strong>:
+        </p>
+        <form id="password-login-form" class="space-y-3">
+          <input id="login-password-input" type="password" required placeholder="Enter your password"
+            class="w-full bg-discord-bg border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-discord-accent" />
+          <button type="submit" class="w-full py-2.5 px-4 bg-discord-accent hover:bg-discord-accentHover text-white text-sm font-bold rounded-xl transition cursor-pointer">
+            Sign In
+          </button>
+        </form>
+        <div class="flex justify-between text-xs">
+          <button id="forgot-from-login-btn" type="button" class="text-indigo-300 hover:underline cursor-pointer">Forgot Password?</button>
+          <button id="switch-account-btn" type="button" class="text-discord-muted hover:text-white cursor-pointer">Use Different Email</button>
         </div>
+      </div>
+
+      <!-- STEP 5: FORGOT PASSWORD RESET VIA EMAIL CODE -->
+      <div id="step-reset" class="hidden p-6 space-y-4">
+        <p class="text-xs text-discord-muted">
+          Reset password for <strong id="reset-target-email" class="text-white"></strong> using the code sent to your email:
+        </p>
+        <form id="reset-password-form" class="space-y-3">
+          <input id="reset-code-input" type="text" inputmode="numeric" maxlength="6" required placeholder="6-digit reset code"
+            class="w-full bg-discord-bg border border-white/15 rounded-xl px-3.5 py-2 text-sm font-mono text-white focus:outline-none focus:border-discord-accent" />
+          <input id="reset-new-password-input" type="password" minlength="6" required placeholder="New password (min 6 chars)"
+            class="w-full bg-discord-bg border border-white/15 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-discord-accent" />
+          <button type="submit" class="w-full py-2.5 px-4 bg-discord-green hover:bg-emerald-600 text-white text-sm font-bold rounded-xl transition cursor-pointer">
+            Save New Password & Sign In
+          </button>
+        </form>
+        <button id="cancel-reset-btn" type="button" class="text-xs text-discord-muted hover:text-white cursor-pointer">Back</button>
       </div>
     </div>
   </div>
@@ -114,25 +169,13 @@
 
       <div class="flex-1 overflow-y-auto p-3 space-y-5">
         <div>
-          <p class="px-2 text-[11px] font-bold uppercase tracking-wider text-discord-muted mb-2">Channels & Tools</p>
+          <p class="px-2 text-[11px] font-bold uppercase tracking-wider text-discord-muted mb-2">Channels & Account</p>
           <nav class="space-y-1">
             <button id="nav-chat" type="button" data-tab="chat" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium bg-discord-hover text-white transition">
               <span># Friend Chat</span>
             </button>
-            <button id="nav-vault" type="button" data-tab="vault" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-discord-muted hover:bg-discord-hover/60 hover:text-gray-200 transition">
-              <span>Shared Files Vault</span>
-              <span id="vault-count-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-semibold">0</span>
-            </button>
-            <button id="nav-ai" type="button" data-tab="ai" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-discord-muted hover:bg-discord-hover/60 hover:text-gray-200 transition">
-              <span>AI Study Assistant</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-semibold">@ai</span>
-            </button>
-            <button id="nav-learn" type="button" data-tab="learn" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-discord-muted hover:bg-discord-hover/60 hover:text-gray-200 transition">
-              <span>Learning Hub</span>
-            </button>
-            <button id="nav-admin" type="button" data-tab="admin" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-discord-muted hover:bg-discord-hover/60 hover:text-gray-200 transition">
-              <span>Admin Monitor</span>
-              <span id="admin-lock-badge" class="hidden text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-gray-300">View</span>
+            <button id="nav-settings" type="button" data-tab="settings" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-discord-muted hover:bg-discord-hover/60 hover:text-gray-200 transition">
+              <span>Settings</span>
             </button>
           </nav>
         </div>
@@ -145,10 +188,10 @@
 
       <div class="p-3 bg-discord-bg/90 border-t border-white/10 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div id="current-user-avatar" class="w-9 h-9 rounded-full bg-discord-accent flex items-center justify-center font-bold text-sm text-white uppercase shrink-0">G</div>
+          <div id="current-user-avatar" class="w-9 h-9 rounded-full bg-discord-accent flex items-center justify-center font-bold text-sm text-white uppercase shrink-0">U</div>
           <div class="min-w-0">
-            <p id="current-user-name" class="text-xs font-semibold text-white truncate">user@gmail.com</p>
-            <p id="current-user-role" class="text-[11px] text-discord-muted truncate">Member</p>
+            <p id="current-user-username" class="text-xs font-semibold text-white truncate">@username</p>
+            <p id="current-user-email" class="text-[11px] text-discord-muted truncate">user@gmail.com</p>
           </div>
         </div>
         <button id="logout-btn" type="button" class="px-2.5 py-1.5 rounded-lg bg-discord-sidebar hover:bg-discord-red/20 text-xs font-semibold text-discord-muted hover:text-discord-red transition shrink-0">
@@ -160,161 +203,124 @@
     <!-- Main Workspace -->
     <main class="flex-1 bg-discord-main flex flex-col min-w-0 h-full overflow-hidden">
 
-      <!-- CHAT -->
+      <!-- FRIEND CHAT -->
       <section id="view-chat" class="flex-1 flex flex-col h-full">
         <header class="h-14 px-5 border-b border-black/20 flex items-center justify-between shrink-0">
           <div class="flex items-center gap-2">
             <h3 class="font-bold text-white"># friend-chat-lounge</h3>
-            <span class="hidden sm:inline text-xs text-discord-muted">— type <code class="text-cyan-300">@ai</code> to ask LearnBot</span>
+            <span id="current-role-badge" class="text-[11px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-semibold">Member</span>
           </div>
-          <button id="quick-ai-btn" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30">
-            Ask @ai
-          </button>
         </header>
+
         <div id="chat-messages" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4"></div>
+
         <div class="p-4 pt-2 shrink-0">
           <form id="chat-form" class="bg-discord-input rounded-2xl p-2 flex items-center gap-2 border border-white/10">
-            <input id="chat-input" type="text" maxlength="2000" placeholder="Message #friend-chat-lounge (type @ai to ask LearnBot)"
+            <input id="chat-input" type="text" maxlength="2000" placeholder="Send a message to #friend-chat-lounge..."
               class="flex-1 bg-transparent text-sm text-white placeholder-discord-muted px-3 py-2 focus:outline-none" />
-            <button type="submit" class="px-4 py-2 rounded-xl bg-discord-accent hover:bg-discord-accentHover text-white text-xs font-bold transition">
+            <button type="submit" class="px-4 py-2 rounded-xl bg-discord-accent hover:bg-discord-accentHover text-white text-xs font-bold transition cursor-pointer">
               Send
             </button>
           </form>
         </div>
       </section>
 
-      <!-- VAULT -->
-      <section id="view-vault" class="hidden flex-1 flex flex-col h-full overflow-hidden">
+      <!-- SETTINGS (7-DAY USERNAME COOLDOWN, FORGOT PASSWORD & BLOCK SOMEONE) -->
+      <section id="view-settings" class="hidden flex-1 flex flex-col h-full overflow-hidden">
         <header class="h-14 px-5 border-b border-black/20 flex items-center justify-between shrink-0">
-          <h3 class="font-bold text-white">Shared Files & Snippets Vault</h3>
-          <span id="storage-usage-text" class="text-xs font-mono text-gray-300">0 KB used</span>
+          <h3 class="font-bold text-white">Account & Privacy Settings</h3>
         </header>
-        <div class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
-          <div class="bg-discord-sidebar border border-white/10 rounded-2xl p-4 space-y-3">
+
+        <div class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6 max-w-3xl">
+
+          <!-- 1. CHANGE USERNAME (TIKTOK 7-DAY COOLDOWN) -->
+          <div class="bg-discord-sidebar border border-white/10 rounded-2xl p-5 space-y-3">
             <div class="flex items-center justify-between gap-2">
-              <h4 class="text-sm font-bold text-white">Share a File or Note</h4>
-              <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-amber-500/20 text-amber-300 text-xs font-semibold">
-                Choose File
-                <input id="vault-file-input" type="file" class="hidden" />
-              </label>
+              <h4 class="text-sm font-bold text-white">Change Username</h4>
+              <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 font-semibold">7-Day Cooldown</span>
             </div>
-            <input id="vault-filename" type="text" maxlength="120" placeholder="Filename (e.g. study-notes.txt)"
-              class="w-full bg-discord-bg border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white" />
-            <textarea id="vault-content" rows="4" placeholder="Paste your notes or code here..."
-              class="w-full bg-discord-bg border border-white/10 rounded-xl p-3 text-xs font-mono text-emerald-300"></textarea>
-            <button id="save-vault-btn" type="button" class="px-4 py-2 bg-discord-accent hover:bg-discord-accentHover text-white text-xs font-bold rounded-xl">
-              Save to Vault
-            </button>
+            <p id="username-cooldown-status" class="text-xs text-discord-muted"></p>
+            <form id="change-username-form" class="flex flex-col sm:flex-row gap-2">
+              <input id="new-username-input" type="text" minlength="3" maxlength="24" required placeholder="Enter new username"
+                class="flex-1 bg-discord-bg border border-white/15 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-discord-accent" />
+              <button id="save-username-btn" type="submit" class="px-4 py-2 bg-discord-accent hover:bg-discord-accentHover text-white text-xs font-bold rounded-xl transition cursor-pointer">
+                Update Username
+              </button>
+            </form>
           </div>
-          <div id="vault-items-list" class="space-y-3"></div>
-        </div>
-      </section>
 
-      <!-- AI ASSISTANT -->
-      <section id="view-ai" class="hidden flex-1 flex flex-col h-full">
-        <header class="h-14 px-5 border-b border-black/20 flex items-center justify-between shrink-0">
-          <h3 class="font-bold text-white">LearnBot AI Study Assistant</h3>
-          <button id="clear-ai-btn" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-discord-sidebar text-discord-muted hover:text-white">Clear</button>
-        </header>
-        <div id="private-ai-messages" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4"></div>
-        <div class="p-4 pt-2 shrink-0">
-          <form id="private-ai-form" class="bg-discord-input rounded-2xl p-2 flex items-center gap-2 border border-cyan-500/20">
-            <input id="private-ai-input" type="text" maxlength="2000" placeholder="Ask LearnBot a study or coding question..."
-              class="flex-1 bg-transparent text-sm text-white placeholder-discord-muted px-3 py-2 focus:outline-none" />
-            <button type="submit" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold">Ask</button>
-          </form>
-        </div>
-      </section>
-
-      <!-- LEARNING HUB -->
-      <section id="view-learn" class="hidden flex-1 flex flex-col h-full overflow-hidden">
-        <header class="h-14 px-5 border-b border-black/20 flex items-center justify-between shrink-0">
-          <h3 class="font-bold text-white">Learning Hub & Shared Notes</h3>
-        </header>
-        <div class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
-          <div class="bg-discord-sidebar border border-white/10 rounded-2xl p-4 space-y-3">
-            <input id="note-title" type="text" maxlength="120" placeholder="Topic Title"
-              class="w-full bg-discord-bg border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white" />
-            <textarea id="note-content" rows="2" maxlength="2000" placeholder="Write your study note..."
-              class="w-full bg-discord-bg border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white"></textarea>
-            <button id="add-note-btn" type="button" class="px-4 py-2 bg-discord-green hover:bg-emerald-600 text-white text-xs font-bold rounded-xl">
-              Post Note
-            </button>
-          </div>
-          <div id="notes-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
-        </div>
-      </section>
-
-      <!-- ADMIN -->
-      <section id="view-admin" class="hidden flex-1 flex flex-col h-full overflow-hidden">
-        <header class="h-14 px-5 border-b border-black/20 flex items-center justify-between shrink-0">
-          <h3 class="font-bold text-white">Owner & Admin Monitor</h3>
-        </header>
-        <div class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
-          <div class="bg-discord-sidebar border border-white/10 rounded-2xl overflow-hidden">
-            <div class="px-5 py-3 border-b border-white/10">
-              <h4 class="text-sm font-bold text-white">Signed-In Accounts</h4>
+          <!-- 2. FORGOT / RESET PASSWORD -->
+          <div class="bg-discord-sidebar border border-white/10 rounded-2xl p-5 space-y-3">
+            <h4 class="text-sm font-bold text-white">Forgot or Reset Password</h4>
+            <p class="text-xs text-discord-muted">Send a verification code to your email to set a new password.</p>
+            <div class="flex flex-wrap gap-2">
+              <button id="settings-send-reset-btn" type="button" class="px-4 py-2 bg-discord-bg hover:bg-discord-hover border border-white/15 text-white text-xs font-semibold rounded-xl transition cursor-pointer">
+                Send Reset Code to My Email
+              </button>
             </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse">
-                <thead>
-                  <tr class="bg-discord-bg/60 text-[11px] uppercase text-discord-muted border-b border-white/10">
-                    <th class="py-3 px-4">Name</th>
-                    <th class="py-3 px-4">Gmail</th>
-                    <th class="py-3 px-4">Role</th>
-                    <th class="py-3 px-4">Status</th>
-                  </tr>
-                </thead>
-                <tbody id="admin-accounts-table" class="divide-y divide-white/10 text-sm"></tbody>
-              </table>
-            </div>
+            <form id="settings-reset-form" class="hidden pt-2 space-y-2.5">
+              <input id="settings-reset-code" type="text" inputmode="numeric" maxlength="6" required placeholder="Enter 6-digit code"
+                class="w-full bg-discord-bg border border-white/15 rounded-xl px-3.5 py-2 text-sm font-mono text-white focus:outline-none focus:border-discord-accent" />
+              <input id="settings-new-password" type="password" minlength="6" required placeholder="Enter new password (min 6 chars)"
+                class="w-full bg-discord-bg border border-white/15 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-discord-accent" />
+              <button type="submit" class="px-4 py-2 bg-discord-green hover:bg-emerald-600 text-white text-xs font-bold rounded-xl transition cursor-pointer">
+                Update Password
+              </button>
+            </form>
           </div>
+
+          <!-- 3. BLOCK SOMEONE -->
+          <div class="bg-discord-sidebar border border-white/10 rounded-2xl p-5 space-y-3">
+            <h4 class="text-sm font-bold text-white">Block Someone</h4>
+            <p class="text-xs text-discord-muted">
+              Blocked users' messages and chat entries are hidden from your feed.
+            </p>
+            <form id="block-user-form" class="flex flex-col sm:flex-row gap-2">
+              <input id="block-target-input" type="text" required placeholder="Enter username or email to block"
+                class="flex-1 bg-discord-bg border border-white/15 rounded-xl px-3.5 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-discord-accent" />
+              <button type="submit" class="px-4 py-2 bg-discord-red hover:bg-red-700 text-white text-xs font-bold rounded-xl transition cursor-pointer">
+                Block User
+              </button>
+            </form>
+            <div id="blocked-users-list" class="space-y-2 pt-2"></div>
+          </div>
+
         </div>
       </section>
 
     </main>
   </div>
 
-  <!-- Firebase SDKs loaded cleanly before app logic -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <!-- EmailJS SDK for sending real verification & reset emails -->
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 
   <script>
-    const OWNER_GMAILS = ["tettehabigail891@gmail.com"];
-    const FIREBASE_CONFIG = {
-      apiKey: "AIzaSyDvkgcy1zH7rFnPsTvznC73youPe46XlwM",
-      authDomain: "learn-chat321.firebaseapp.com",
-      databaseURL: "https://learn-chat321-default-rtdb.firebaseio.com",
-      projectId: "learn-chat321",
-      storageBucket: "learn-chat321.firebasestorage.app",
-      messagingSenderId: "761902079507",
-      appId: "1:761902079507:web:8c96aa0ed1606630f5e9e6"
+    const EMAILJS_CONFIG = {
+      publicKey: "2p1QMjmXx_5kjKCR52p1",
+      serviceId: "service_vwanxhz",
+      templateId: "template_i66bf9o"
     };
+
+    const OWNER_GMAILS = ["tettehabigail891@gmail.com"];
+    const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
     const KEYS = {
-      USERS: 'lc_users_v5',
-      SESSION: 'lc_session_v5',
-      MESSAGES: 'lc_messages_v5',
-      VAULT: 'lc_vault_v5',
-      AI: 'lc_ai_v5',
-      NOTES: 'lc_notes_v5'
+      ACCOUNTS: 'lc_accounts_v6',
+      SESSION: 'lc_session_v6',
+      MESSAGES: 'lc_messages_v6',
+      PENDING_OTP: 'lc_pending_otp_v6'
     };
 
-    let fbAuth = null;
-    let fbDb = null;
-    try {
-      if (window.firebase) {
-        firebase.initializeApp(FIREBASE_CONFIG);
-        fbAuth = firebase.auth();
-        fbDb = firebase.database();
-      }
-    } catch (e) {
-      console.warn('Firebase offline fallback active:', e);
+    if (window.emailjs) {
+      try { emailjs.init({ publicKey: EMAILJS_CONFIG.publicKey }); } catch {}
     }
 
     function escapeHtml(str) {
-      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
     function showToast(msg) {
@@ -323,294 +329,192 @@
       el.className = 'px-4 py-2.5 rounded-xl bg-discord-sidebar border border-indigo-500/50 text-white text-xs font-semibold shadow-xl';
       el.textContent = msg;
       box.appendChild(el);
-      setTimeout(() => el.remove(), 2800);
+      setTimeout(() => el.remove(), 3000);
     }
 
-    function getSession() {
-      try { return JSON.parse(localStorage.getItem(KEYS.SESSION) || 'null'); } catch { return null; }
+    function setAuthFeedback(msg, isError = false) {
+      const box = document.getElementById('auth-status-box');
+      if (!msg) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.textContent = msg;
+      box.className = isError
+        ? 'mx-6 mt-4 p-3 rounded-xl text-xs font-medium border bg-rose-500/10 border-rose-500/30 text-rose-200'
+        : 'mx-6 mt-4 p-3 rounded-xl text-xs font-medium border bg-indigo-500/10 border-indigo-500/30 text-indigo-200';
+      box.classList.remove('hidden');
     }
-    function setSession(user) {
-      if (user) localStorage.setItem(KEYS.SESSION, JSON.stringify(user));
+
+    function showAuthStep(stepId) {
+      ['step-email', 'step-code', 'step-setup', 'step-password', 'step-reset'].forEach(id => {
+        document.getElementById(id).classList.toggle('hidden', id !== stepId);
+      });
+    }
+
+    function getAccounts() {
+      try { return JSON.parse(localStorage.getItem(KEYS.ACCOUNTS) || '[]'); } catch { return []; }
+    }
+    function saveAccounts(list) {
+      localStorage.setItem(KEYS.ACCOUNTS, JSON.stringify(list));
+    }
+
+    function getSessionEmail() {
+      return localStorage.getItem(KEYS.SESSION) || null;
+    }
+    function setSessionEmail(email) {
+      if (email) localStorage.setItem(KEYS.SESSION, email.toLowerCase().trim());
       else localStorage.removeItem(KEYS.SESSION);
     }
 
-    function getList(key, fallback = []) {
-      try {
-        const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : fallback;
-      } catch { return fallback; }
-    }
-    function saveList(key, data, fbNode) {
-      localStorage.setItem(key, JSON.stringify(data));
-      if (fbDb && fbNode) {
-        try { fbDb.ref(fbNode).set(data); } catch {}
-      }
+    function getCurrentAccount() {
+      const email = getSessionEmail();
+      if (!email) return null;
+      return getAccounts().find(a => a.email === email) || null;
     }
 
-    function loginWithEmail(email, displayName) {
+    function updateAccount(email, updater) {
       const clean = email.toLowerCase().trim();
-      const role = OWNER_GMAILS.includes(clean) ? 'Owner' : 'Member';
-      const users = getList(KEYS.USERS);
-      const idx = users.findIndex(u => u.email === clean);
-      const record = {
-        email: clean,
-        name: displayName || clean.split('@')[0],
-        role: idx !== -1 && users[idx].role === 'Admin' && role !== 'Owner' ? 'Admin' : role,
-        status: 'Online'
-      };
-      if (idx !== -1) users[idx] = record;
-      else users.push(record);
-      saveList(KEYS.USERS, users, 'users');
-      setSession(record);
-      renderApp();
-      showToast('Signed in as ' + clean);
+      const accounts = getAccounts();
+      const idx = accounts.findIndex(a => a.email === clean);
+      if (idx === -1) return null;
+      const updated = updater(accounts[idx]);
+      accounts[idx] = updated;
+      saveAccounts(accounts);
+      return updated;
     }
 
-    function switchTab(tab) {
-      ['chat', 'vault', 'ai', 'learn', 'admin'].forEach(t => {
-        document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
-      });
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        const active = btn.getAttribute('data-tab') === tab;
-        btn.className = active
-          ? 'nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium bg-discord-hover text-white transition'
-          : 'nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-discord-muted hover:bg-discord-hover/60 hover:text-gray-200 transition';
-      });
-      document.getElementById('sidebar').classList.add('hidden');
-      renderAllViews();
-    }
-
-    function renderApp() {
-      const session = getSession();
-      const authScreen = document.getElementById('auth-screen');
-      const portalScreen = document.getElementById('portal-screen');
-
-      if (!session) {
-        authScreen.classList.remove('hidden');
-        portalScreen.classList.add('hidden');
-        return;
-      }
-
-      authScreen.classList.add('hidden');
-      portalScreen.classList.remove('hidden');
-      document.getElementById('current-user-name').textContent = session.email;
-      document.getElementById('current-user-role').textContent = session.role;
-      document.getElementById('current-user-avatar').textContent = session.name.charAt(0).toUpperCase();
-      renderAllViews();
-    }
-
-    function renderAllViews() {
-      const users = getList(KEYS.USERS);
-      document.getElementById('online-count-badge').textContent = users.filter(u => u.status === 'Online').length + ' Online';
-      document.getElementById('sidebar-friends-list').innerHTML = users.map(u => `
-        <div class="flex items-center justify-between px-2 py-1 text-xs">
-          <span class="text-gray-200 truncate">${escapeHtml(u.name)}</span>
-          <span class="text-[10px] text-amber-300">${escapeHtml(u.role)}</span>
-        </div>
-      `).join('');
-
-      const msgs = getList(KEYS.MESSAGES, [{
-        id: 1, sender: 'LearnBot', role: 'AI',
-        text: 'Welcome to Learn Chat! Say hi or type @ai to ask a question.',
-        time: 'System'
-      }]);
-      const chatBox = document.getElementById('chat-messages');
-      chatBox.innerHTML = msgs.map(m => `
-        <div class="flex items-start gap-3 p-2.5 rounded-xl ${m.role === 'AI' ? 'bg-cyan-950/25 border border-cyan-500/20' : 'hover:bg-discord-hover/30'}">
-          <div class="w-9 h-9 rounded-full ${m.role === 'AI' ? 'bg-cyan-600' : 'bg-discord-accent'} flex items-center justify-center font-bold text-xs text-white uppercase shrink-0">
-            ${m.role === 'AI' ? 'AI' : escapeHtml(m.sender).charAt(0)}
-          </div>
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="font-semibold text-sm text-white">${escapeHtml(m.sender)}</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-gray-300">${escapeHtml(m.role)}</span>
-              <span class="text-[11px] text-discord-muted">${escapeHtml(m.time || '')}</span>
-            </div>
-            <p class="text-sm text-gray-200 mt-1 whitespace-pre-line">${escapeHtml(m.text)}</p>
-          </div>
-        </div>
-      `).join('');
-      chatBox.scrollTop = chatBox.scrollHeight;
-
-      const vault = getList(KEYS.VAULT);
-      document.getElementById('vault-count-badge').textContent = vault.length;
-      document.getElementById('vault-items-list').innerHTML = vault.length ? vault.map(v => `
-        <div class="bg-discord-sidebar border border-white/10 rounded-2xl p-4 space-y-2">
-          <div class="flex justify-between text-xs">
-            <strong class="text-white font-mono">${escapeHtml(v.filename)}</strong>
-            <span class="text-discord-muted">by ${escapeHtml(v.author)}</span>
-          </div>
-          <pre class="p-3 rounded-xl bg-discord-bg font-mono text-xs text-emerald-300 overflow-x-auto">${escapeHtml(v.content)}</pre>
-        </div>
-      `).join('') : '<p class="text-sm text-discord-muted">No files saved yet.</p>';
-
-      const aiMsgs = getList(KEYS.AI, [{ sender: 'LearnBot', role: 'AI', text: 'Ask me any math, science, or coding question!' }]);
-      const aiBox = document.getElementById('private-ai-messages');
-      aiBox.innerHTML = aiMsgs.map(m => `
-        <div class="p-3 rounded-2xl ${m.role === 'AI' ? 'bg-discord-sidebar border border-cyan-500/20' : 'bg-discord-hover/40'}">
-          <p class="text-xs font-bold ${m.role === 'AI' ? 'text-cyan-300' : 'text-white'}">${escapeHtml(m.sender)}</p>
-          <p class="text-sm text-gray-200 mt-1 whitespace-pre-line">${escapeHtml(m.text)}</p>
-        </div>
-      `).join('');
-
-      const notes = getList(KEYS.NOTES);
-      document.getElementById('notes-grid').innerHTML = notes.map(n => `
-        <div class="bg-discord-sidebar border border-white/10 rounded-2xl p-4">
-          <h5 class="font-bold text-white">${escapeHtml(n.title)}</h5>
-          <p class="text-sm text-gray-300 mt-1 whitespace-pre-line">${escapeHtml(n.content)}</p>
-          <p class="text-[11px] text-discord-muted mt-2">By ${escapeHtml(n.author)}</p>
-        </div>
-      `).join('');
-
-      document.getElementById('admin-accounts-table').innerHTML = users.map(u => `
-        <tr>
-          <td class="py-2.5 px-4 text-white font-semibold">${escapeHtml(u.name)}</td>
-          <td class="py-2.5 px-4 font-mono text-xs text-gray-300">${escapeHtml(u.email)}</td>
-          <td class="py-2.5 px-4 text-xs text-amber-300">${escapeHtml(u.role)}</td>
-          <td class="py-2.5 px-4 text-xs text-discord-green">${escapeHtml(u.status)}</td>
-        </tr>
-      `).join('');
-    }
-
-    function getBotReply(prompt, name) {
-      const p = prompt.toLowerCase();
-      if (p.includes('math') || p.includes('fraction')) return `@${name} To turn a fraction into a percent, divide top by bottom and multiply by 100 (e.g., 3/4 = 75%).`;
-      if (p.includes('html') || p.includes('code')) return `@${name} Example button: <button onclick="alert('Hi!')">Click me</button>`;
-      return `@${name} LearnBot is online! Ask me anything about math, ICT, or web development.`;
-    }
-
-    // Event Listeners
-    document.getElementById('fallback-login-form').addEventListener('submit', function(e) {
-      e.preventDefault();
-      const val = document.getElementById('fallback-gmail-input').value.trim().toLowerCase();
-      if (!val.endsWith('@gmail.com') || val.length < 11) {
-        showToast('Please enter a valid @gmail.com address.');
-        return;
-      }
-      loginWithEmail(val, val.split('@')[0]);
-    });
-
-    document.getElementById('google-signin-btn').addEventListener('click', async function() {
-      if (!fbAuth) {
-        showToast('Use the Gmail box below to sign in right away.');
-        return;
-      }
+    function getMessages() {
       try {
-        const provider = new firebase.auth.GoogleAuthProvider();
-        provider.setCustomParameters({ prompt: 'select_account' });
-        const res = await fbAuth.signInWithPopup(provider);
-        if (res.user && res.user.email) {
-          loginWithEmail(res.user.email, res.user.displayName);
+        const raw = localStorage.getItem(KEYS.MESSAGES);
+        if (!raw) {
+          const initial = [{
+            id: 1,
+            senderUsername: 'learnchat_bot',
+            senderEmail: 'bot@learnchat.app',
+            role: 'System',
+            text: 'Welcome to Learn Chat! Verify your Gmail, set your username & password, and chat safely.',
+            time: 'System'
+          }];
+          localStorage.setItem(KEYS.MESSAGES, JSON.stringify(initial));
+          return initial;
         }
-      } catch (err) {
-        const box = document.getElementById('auth-feedback');
-        box.textContent = 'Google Sign-In note: ' + err.message + ' (You can use the Gmail box below instead!)';
-        box.className = 'mx-6 mt-4 p-3 rounded-xl text-xs border bg-amber-500/10 border-amber-500/30 text-amber-200';
-        box.classList.remove('hidden');
-      }
-    });
-
-    document.querySelectorAll('.nav-btn').forEach(btn => {
-      btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
-    });
-
-    document.getElementById('mobile-menu-btn').addEventListener('click', () => document.getElementById('sidebar').classList.remove('hidden'));
-    document.getElementById('mobile-close-btn').addEventListener('click', () => document.getElementById('sidebar').classList.add('hidden'));
-
-    document.getElementById('logout-btn').addEventListener('click', async () => {
-      setSession(null);
-      if (fbAuth) { try { await fbAuth.signOut(); } catch {} }
-      renderApp();
-    });
-
-    document.getElementById('quick-ai-btn').addEventListener('click', () => {
-      const inp = document.getElementById('chat-input');
-      inp.value = '@ai ';
-      inp.focus();
-    });
-
-    document.getElementById('chat-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const session = getSession();
-      const inp = document.getElementById('chat-input');
-      const text = inp.value.trim();
-      if (!session || !text) return;
-      const msgs = getList(KEYS.MESSAGES, []);
-      msgs.push({ id: Date.now(), sender: session.name, role: session.role, text, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
-      if (/@ai\b/i.test(text)) {
-        msgs.push({ id: Date.now() + 1, sender: 'LearnBot', role: 'AI', text: getBotReply(text, session.name), time: 'Now' });
-      }
-      saveList(KEYS.MESSAGES, msgs, 'messages');
-      inp.value = '';
-      renderAllViews();
-    });
-
-    document.getElementById('vault-file-input').addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      document.getElementById('vault-filename').value = file.name;
-      const reader = new FileReader();
-      reader.onload = () => { document.getElementById('vault-content').value = reader.result; };
-      reader.readAsText(file);
-    });
-
-    document.getElementById('save-vault-btn').addEventListener('click', () => {
-      const session = getSession();
-      const filename = document.getElementById('vault-filename').value.trim();
-      const content = document.getElementById('vault-content').value.trim();
-      if (!session || !filename || !content) return;
-      const vault = getList(KEYS.VAULT);
-      vault.unshift({ filename, content, author: session.name });
-      saveList(KEYS.VAULT, vault, 'vault');
-      document.getElementById('vault-filename').value = '';
-      document.getElementById('vault-content').value = '';
-      renderAllViews();
-      showToast('Saved to Vault!');
-    });
-
-    document.getElementById('private-ai-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const session = getSession();
-      const inp = document.getElementById('private-ai-input');
-      const text = inp.value.trim();
-      if (!session || !text) return;
-      const ai = getList(KEYS.AI, []);
-      ai.push({ sender: session.name, role: 'User', text });
-      ai.push({ sender: 'LearnBot', role: 'AI', text: getBotReply(text, session.name) });
-      saveList(KEYS.AI, ai);
-      inp.value = '';
-      renderAllViews();
-    });
-
-    document.getElementById('clear-ai-btn').addEventListener('click', () => {
-      localStorage.removeItem(KEYS.AI);
-      renderAllViews();
-    });
-
-    document.getElementById('add-note-btn').addEventListener('click', () => {
-      const session = getSession();
-      const title = document.getElementById('note-title').value.trim();
-      const content = document.getElementById('note-content').value.trim();
-      if (!session || !title || !content) return;
-      const notes = getList(KEYS.NOTES);
-      notes.unshift({ title, content, author: session.name });
-      saveList(KEYS.NOTES, notes, 'notes');
-      document.getElementById('note-title').value = '';
-      document.getElementById('note-content').value = '';
-      renderAllViews();
-      showToast('Note posted!');
-    });
-
-    if (fbDb) {
-      fbDb.ref('messages').on('value', snap => {
-        if (Array.isArray(snap.val())) { localStorage.setItem(KEYS.MESSAGES, JSON.stringify(snap.val())); renderAllViews(); }
-      });
-      fbDb.ref('users').on('value', snap => {
-        if (Array.isArray(snap.val())) { localStorage.setItem(KEYS.USERS, JSON.stringify(snap.val())); renderAllViews(); }
-      });
+        return JSON.parse(raw);
+      } catch { return []; }
+    }
+    function saveMessages(msgs) {
+      localStorage.setItem(KEYS.MESSAGES, JSON.stringify(msgs));
     }
 
-    renderApp();
-  </script>
-</body>
-</html>
+    function simpleHash(pass) {
+      let h = 0;
+      for (let i = 0; i < pass.length; i++) {
+        h = ((h << 5) - h) + pass.charCodeAt(i);
+        h |= 0;
+      }
+      return 'h_' + String(h);
+    }
+
+    async function sendVerificationCodeToEmail(email, purpose) {
+      const code = String(Math.floor(100000 + Math.random() * 900000));
+      const payload = {
+        email: email.toLowerCase().trim(),
+        code,
+        purpose,
+        expiresAt: Date.now() + 10 * 60 * 1000
+      };
+      localStorage.setItem(KEYS.PENDING_OTP, JSON.stringify(payload));
+
+      await emailjs.send(
+        EMAILJS_CONFIG.serviceId,
+        EMAILJS_CONFIG.templateId,
+        {
+          to_email: email,
+          email: email,
+          otp_code: code,
+          purpose: purpose
+        },
+        { publicKey: EMAILJS_CONFIG.publicKey }
+      );
+      return { sentRealEmail: true, code };
+    }
+
+    function verifyPendingCode(email, enteredCode, purpose) {
+      try {
+        const raw = localStorage.getItem(KEYS.PENDING_OTP);
+        if (!raw) return false;
+        const data = JSON.parse(raw);
+        if (Date.now() > data.expiresAt) return false;
+        return data.email === email.toLowerCase().trim() &&
+          data.code === String(enteredCode).trim() &&
+          data.purpose === purpose;
+      } catch { return false; }
+    }
+
+    let activeFlowEmail = '';
+
+    // Step 1: Send code or route existing user to password login
+    document.getElementById('send-code-form').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const email = document.getElementById('auth-email-input').value.trim().toLowerCase();
+      if (!email.endsWith('@gmail.com')) {
+        setAuthFeedback('Please enter a valid @gmail.com address.', true);
+        return;
+      }
+      activeFlowEmail = email;
+
+      const existing = getAccounts().find(a => a.email === email);
+      if (existing && existing.passwordHash) {
+        document.getElementById('login-target-email').textContent = email;
+        setAuthFeedback('Account found. Enter your password to sign in.', false);
+        showAuthStep('step-password');
+        return;
+      }
+
+      const btn = document.getElementById('send-code-btn');
+      btn.disabled = true;
+      btn.textContent = 'Sending code...';
+      try {
+        await sendVerificationCodeToEmail(email, 'signup');
+        document.getElementById('code-target-email').textContent = email;
+        setAuthFeedback('Verification code sent to ' + email + '. Check your Gmail inbox (and Spam folder).', false);
+        showAuthStep('step-code');
+      } catch (err) {
+        setAuthFeedback('EmailJS error: ' + (err.text || err.message || 'Could not send email.'), true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Send Verification Code';
+      }
+    });
+
+    document.getElementById('resend-code-btn').addEventListener('click', async function() {
+      if (!activeFlowEmail) return;
+      try {
+        await sendVerificationCodeToEmail(activeFlowEmail, 'signup');
+        setAuthFeedback('New code sent to ' + activeFlowEmail + '.', false);
+      } catch (err) {
+        setAuthFeedback('Could not resend code: ' + (err.text || err.message || ''), true);
+      }
+    });
+
+    document.getElementById('back-to-email-btn').addEventListener('click', function() {
+      setAuthFeedback('');
+      showAuthStep('step-email');
+    });
+
+    // Step 2: Verify 6-digit code
+    document.getElementById('verify-code-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const code = document.getElementById('otp-code-input').value.trim();
+      if (!verifyPendingCode(activeFlowEmail, code, 'signup')) {
+        setAuthFeedback('Invalid or expired verification code.', true);
+        return;
+      }
+      localStorage.removeItem(KEYS.PENDING_OTP);
+      setAuthFeedback('');
+      showAuthStep('step-setup');
+    });
+
+    // Step 3: Create username & password
+    document.getElementById('create-account-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const username = document.getElementById('setup-username-input').value.trim().replace(/[^a-zA-
